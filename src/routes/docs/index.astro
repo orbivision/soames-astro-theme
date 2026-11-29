@@ -2,7 +2,12 @@
 // Documentation landing (/docs/): a full-width, blog-roll-style grid of cards —
 // one per doc article, no sidebar (parity with the blog archive). Each card links
 // to the doc. Docs are flattened depth-first (parents before children, in
-// menuOrder order). If no docs exist, getDocs() returns [] → empty state.
+// menuOrder order).
+//
+// ORBI-95: a site with no articles doesn't get this route at all (integration.ts
+// probes WordPress first). It's only reached with no docs when that probe couldn't
+// tell, e.g. WordPress was briefly unreachable: getDocs() returns [] on ANY failure.
+// The empty state is then noindex, so the sitemap leaves it out too.
 import Base from "@theme/layouts/Base.astro";
 import HeroHeader from "@theme/components/HeroHeader";
 import DocsSearch from "@theme/components/DocsSearch";
@@ -38,7 +43,11 @@ const rows: WpDoc[][] = flat.reduce((groups: WpDoc[][], doc: WpDoc, i: number) =
   return groups;
 }, []);
 ---
-<Base pageTitle={docsPage?.title ?? "Documentation"} description={docsPage?.excerpt || "Documentation and guides."}>
+<Base
+  pageTitle={docsPage?.title ?? "Documentation"}
+  description={docsPage?.excerpt || "Documentation and guides."}
+  robots={flat.length === 0 ? "noindex" : undefined}
+>
   <HeroHeader
     title={resolveHeroTitle(docsPage, "Documentation")}
     subhead={resolveHeroCaption(docsPage)}

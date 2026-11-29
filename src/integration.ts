@@ -59,6 +59,33 @@ async function fetchPostsSlug(graphqlUrl: string): Promise<string> {
   }
 }
 
+// ORBI-95: whether the site has any Knowledge Base articles, decided at config time so the /docs
+// routes can be left out entirely on a site without them (it used to publish an empty "coming
+// soon" page, in its sitemap). THREE answers, on purpose: 'unknown' (WP unreachable, an HTTP or
+// GraphQL error, a timeout) is NOT 'none' — a blip during a build must never delete a real
+// Knowledge Base, so the caller keeps the routes for anything but a successful empty answer.
+// getDocs() can't be reused for this: it turns every failure into [].
+export type DocsPresence = 'some' | 'none' | 'unknown';
+async function fetchDocsPresence(graphqlUrl: string): Promise<DocsPresence> {
+  if (!graphqlUrl) return 'unknown';
+  try {
+    const res = await fetch(graphqlUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'User-Agent': WP_UA },
+      // Aliased root field: Wordfence 403s a query body that leads with some bare field names.
+      body: JSON.stringify({ query: '{ wpDocs: documents(first: 1) { nodes { databaseId } } }' }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return 'unknown';
+    const json = (await res.json()) as { data?: { wpDocs?: { nodes?: unknown[] } | null }; errors?: unknown };
+    const nodes = json?.errors ? undefined : json?.data?.wpDocs?.nodes;
+    if (!Array.isArray(nodes)) return 'unknown';
+    return nodes.length > 0 ? 'some' : 'none';
+  } catch {
+    return 'unknown';
+  }
+}
+
 // ORBI-82: the Optima Express payload decides at config time whether IDX shell routes are
 // injected at all. null (the normal case for every site without it) means inert.
 async function fetchOptimaExpress(baseUrl: string): Promise<OptimaExpressSettings | null> {
@@ -147,7 +174,7 @@ export default function soamesTheme(options: SoamesThemeOptions = {}): AstroInte
   const theme: AstroIntegration = {
     name: 'soames-astro-theme',
     hooks: {
-      'astro:config:setup': async ({ command, config, updateConfig, injectRoute }) => {
+      'astro:config:setup': async ({ command, config, updateConfig, injectRoute, logger }) => {
         const overrideDir = path.join(fileURLToPath(config.srcDir), 'overrides');
         root = fileURLToPath(config.root);
 
@@ -199,13 +226,24 @@ export default function soamesTheme(options: SoamesThemeOptions = {}): AstroInte
         // posts stay at /blog/post/<slug>/ regardless.
         injectRoute({ pattern: `/${postsSlug}/[...page]`, entrypoint: 'soames-astro-theme/routes/blog/[...page].astro' });
         injectRoute({ pattern: '/blog/post/[...slug]', entrypoint: 'soames-astro-theme/routes/blog/post/[...slug].astro' });
-        // Documentation (weDocs). Optional — generates 0 doc pages when weDocs
-        // isn't installed (getDocs() returns []); /docs/ then shows an empty state.
-        injectRoute({ pattern: '/docs', entrypoint: 'soames-astro-theme/routes/docs/index.astro' });
-        // ORBI-50: static search index (before the [...slug] catch-all so the
-        // named endpoint wins). Feeds the client-side DocsSearch island.
-        injectRoute({ pattern: '/docs/search-index.json', entrypoint: 'soames-astro-theme/routes/docs/search-index.json.ts' });
-        injectRoute({ pattern: '/docs/[...slug]', entrypoint: 'soames-astro-theme/routes/docs/[...slug].astro' });
+        // Knowledge Base (the plugin's `docs` CPT). ORBI-95: only when the site has articles — a
+        // site with none gets no /docs routes at all, so /docs/ is a 404 (or a WP page with that
+        // URI, through the catch-all) and nothing reaches the sitemap. 'unknown' keeps them.
+        // Decided once per build/dev-server start: a first article needs a rebuild (WP publishing
+        // triggers one) or a dev restart.
+        const docsPresence = await fetchDocsPresence(wpUrl);
+        if (docsPresence === 'none') {
+          logger.info('No Knowledge Base articles in WordPress — /docs/ not generated.');
+        } else {
+          if (docsPresence === 'unknown') {
+            logger.warn('Could not tell whether WordPress has Knowledge Base articles — generating /docs/ as usual.');
+          }
+          injectRoute({ pattern: '/docs', entrypoint: 'soames-astro-theme/routes/docs/index.astro' });
+          // ORBI-50: static search index (before the [...slug] catch-all so the
+          // named endpoint wins). Feeds the client-side DocsSearch island.
+          injectRoute({ pattern: '/docs/search-index.json', entrypoint: 'soames-astro-theme/routes/docs/search-index.json.ts' });
+          injectRoute({ pattern: '/docs/[...slug]', entrypoint: 'soames-astro-theme/routes/docs/[...slug].astro' });
+        }
 
         // ORBI-82: Optima Express IDX — one static shell per virtual-page type, only when
         // the WP site has it active, registered and in Kestrel mode.

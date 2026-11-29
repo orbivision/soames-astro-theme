@@ -21,12 +21,14 @@ const HeroHeader: React.FC<HeroHeaderProps> = ({
   backgroundImage,
   overlayOpacity,
 }) => {
-  const bg = backgroundImage || "https://picsum.photos/1080/720";
+  // ORBI-95: no image → the theme's scheme-aware fallback (--soames-hero-fallback in base.css),
+  // never an external placeholder. It was https://picsum.photos/1080/720, a random stock photo.
+  const bg = backgroundImage ? `url(${backgroundImage})` : "var(--soames-hero-fallback)";
   const opacity = overlayOpacity ?? 0.6;
 
   const css = `
     .soames-background-lg::after {
-      background: url(${bg});
+      background: ${bg};
       background-position: 50% 50%;
       background-size: cover;
       background-repeat: no-repeat;

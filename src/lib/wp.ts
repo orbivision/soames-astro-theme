@@ -268,10 +268,11 @@ export async function getPosts(): Promise<WpPost[]> {
   });
 }
 
-// Documentation (weDocs `docs` CPT → GraphQL `documents`). OPTIONAL: weDocs may
-// not be installed, in which case the `documents` field isn't in the schema and
-// the query errors — we treat that as "no docs" and return [] so sites without
-// documentation build normally. Aliased `wpDocs:` to dodge Wordfence (see top).
+// Knowledge Base (the Soames plugin's `docs` CPT → GraphQL `documents`; it was
+// weDocs once). Any failure — field missing, WP unreachable — returns [], so a
+// build never breaks on docs. That makes [] ambiguous ("none" or "failed"), which
+// is why integration.ts decides whether /docs exists with its own probe (ORBI-95).
+// Aliased `wpDocs:` to dodge Wordfence (see top).
 export async function getDocs(): Promise<WpDoc[]> {
   try {
     // Our docs CPT (registered by the Soames plugin) supports excerpts, so
@@ -292,7 +293,7 @@ export async function getDocs(): Promise<WpDoc[]> {
     }));
   } catch (err) {
     console.warn(
-      "[soames] getDocs: `documents` unavailable (weDocs not installed?) — rendering no docs.",
+      "[soames] getDocs: `documents` query failed — rendering no docs.",
       (err as Error).message
     );
     return [];

@@ -47,6 +47,17 @@ build time, injects the page routes (front page, WP pages, blog archive,
 blog posts), authorizes WP image domains, and installs the **theme-shadow**
 resolver.
 
+The Knowledge Base routes (`/docs/`, its articles and `/docs/search-index.json`) are injected
+only when WordPress has at least one article. On a site with none, `/docs/` is not generated at
+all. When WordPress can't be asked (it's unreachable or returns an error), the routes are kept,
+so a failed request never removes a real Knowledge Base. The check runs once per build or per
+`astro dev` start: after publishing a site's *first* article, restart the dev server. (Publishing
+in WordPress triggers a production rebuild anyway.)
+
+A hero with no image set shows `--soames-hero-fallback`, a gradient defined in
+`src/styles/soames/base.css` with a light and a dark value. It never loads an external image.
+A site can restyle it like any other page colour (see `colorScheme` below).
+
 ### `siteUrl`
 
 Pass the site's public origin, e.g. `siteUrl: 'https://example.com'`, to turn on everything that
