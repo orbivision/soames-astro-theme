@@ -23,6 +23,11 @@
   --soames-link: #1f4d2a;           /* link text only — buttons and .bg-primary keep the literal */
   --soames-accent: #bc361b;         /* docs menu: active and hovered article */
   --soames-surface-band: #eee;      /* the Icon Header's grey band (.soames-section-subhead) */
+  /* ORBI-95: what a hero shows when no image is set (it was a random external stock photo). The one
+   * hero colour that IS a token: it is not "this colour on that background" but the background
+   * itself, and it sits under the hero's 0.6 dark overlay, so white hero text reads on it in
+   * either scheme. No url(), so no external request and nothing to ship. */
+  --soames-hero-fallback: linear-gradient(135deg, #1f4d2a 0%, #3d5a45 55%, #6c6c6c 100%);
 }
 
 /* Dark scheme: set by the theme's colorScheme: 'dark' option (Base.astro). Values follow
@@ -47,6 +52,7 @@
   --soames-link: #75b798;           /* = success-text-emphasis: the forest green, lifted to read on dark */
   --soames-accent: #e8846c;         /* the red-orange lifted to read on dark (5.0:1 on surface-alt) */
   --soames-surface-band: #2b3035;   /* = --bs-tertiary-bg */
+  --soames-hero-fallback: linear-gradient(135deg, #343a40 0%, #2b3035 55%, #212529 100%);
 
   --color-text: var(--soames-ink);
   --color-text-light: var(--soames-ink-muted);

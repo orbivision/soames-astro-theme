@@ -951,7 +951,7 @@ input[type='range'] {
 }
 
 .soames-background-lg::after {
-  background: url('https://picsum.photos/1080/720');
+  background: var(--soames-hero-fallback); /* ORBI-95: was a random external stock photo */
   background-position: 50% 50%;
   background-size: cover;
   background-repeat: no-repeat;
@@ -964,7 +964,7 @@ input[type='range'] {
 }
 
 .soames-background-sm::after {
-  background: url('https://picsum.photos/1080/720');
+  background: var(--soames-hero-fallback); /* ORBI-95: was a random external stock photo */
   background-position: 50% 50%;
   background-size: cover;
   background-repeat: no-repeat;

@@ -11,11 +11,12 @@ interface SoamesTitleBarLgProps {
 const SoamesTitleBarLg: React.FC<SoamesTitleBarLgProps> = ({ title, attributes }) => {
   const subtitle = attributes?.subtitle?.[0];
   const background = attributes?.background?.[0];
-  const defaultBackground = 'https://picsum.photos/1080/720';
+  // ORBI-95: the theme's scheme-aware fallback, never an external placeholder (was picsum.photos).
+  const bg = background ? `url(${background})` : 'var(--soames-hero-fallback)';
 
   const css = `
     .soames-background-title-bar-lg::after {
-      background: url(${background || defaultBackground});
+      background: ${bg};
       background-position: 50% 50%;
       background-size: cover;
       background-attachment: fixed;

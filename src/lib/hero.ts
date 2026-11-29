@@ -4,8 +4,9 @@
 
 // Resolve the hero backdrop URL from a page (or posts/docs page): the dedicated
 // hero background image wins, then the featured image, then null (→ HeroHeader
-// applies its picsum placeholder). Single source of truth for levels 1→2 of the
-// ORBI-41 fallback chain; level 3 (picsum) lives in HeroHeader.
+// applies the theme's --soames-hero-fallback gradient). Single source of truth for
+// levels 1→2 of the ORBI-41 fallback chain; level 3 lives in HeroHeader (ORBI-95:
+// it was a random picsum.photos photo).
 export function resolveHeroBg(
   page:
     | { heroBackgroundImage?: string | null; featuredImage?: { sourceUrl: string } | null }
