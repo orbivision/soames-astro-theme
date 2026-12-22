@@ -1928,6 +1928,12 @@ section.lazy-placeholder:after {
   color: #767676;
 }
 
+/* Older text lists place paragraphs directly in the counter container.
+   Set inherited ink here so authored paragraph colors still win. */
+:root[data-bs-theme="dark"] .soames-list .soames-text.counter-container {
+  color: var(--soames-ink-muted);
+}
+
 .soames-list .counter-container ul {
   margin-bottom: 0;
 }
@@ -2111,7 +2117,13 @@ section.lazy-placeholder:after {
   margin-bottom: 0.35rem;
 }
 
-/* Code: light block for fenced code, subtle chip for inline code. */
+/* Page code blocks share the post palette. Leave authored colors alone. */
+:root[data-bs-theme="dark"] :is(pre, .wp-block-code):not(.has-background, .has-text-color) {
+  background-color: var(--soames-surface-sunken);
+  color: var(--soames-ink);
+}
+
+/* Code: recessed block for fenced code, subtle chip for inline code. */
 .soames-prose pre {
   background: var(--soames-surface-sunken);
   color: var(--soames-ink);

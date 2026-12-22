@@ -46,8 +46,10 @@
   function initScrollState() {
     var bars = document.querySelectorAll(".navbar-fixed-top");
     if (!bars.length) return;
+    // Base.astro scrolls main. Custom layouts may scroll the document instead.
+    var main = document.querySelector(".global-wrapper > main");
     var onScroll = function () {
-      var scrolled = (window.pageYOffset || document.documentElement.scrollTop) > 0;
+      var scrolled = (main && main.scrollTop > 0) || window.scrollY > 0;
       bars.forEach(function (bar) {
         bar.classList.toggle("navbar-short", scrolled);
         if (bar.classList.contains("transparent") && !bar.classList.contains("opened")) {
@@ -55,7 +57,9 @@
         }
       });
     };
+    if (main) main.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pageshow", onScroll);
     onScroll();
   }
 
