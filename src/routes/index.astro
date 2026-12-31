@@ -14,7 +14,7 @@ const front = pages.find((p) => p.uri === "/");
 const posts = front ? [] : await getPosts();
 ---
 {front ? (
-  <Base pageTitle={front.title} description={front.excerpt} isHomePage={true} kestrel={usesKestrel(front.content)}>
+  <Base seoTarget={["pages", front.databaseId]} pageTitle={front.title} description={front.excerpt} isHomePage={true} kestrel={usesKestrel(front.content)}>
     <HeroHeader
       title={resolveHeroTitle(front)}
       subhead={resolveHeroCaption(front)}

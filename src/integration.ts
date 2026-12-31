@@ -119,6 +119,8 @@ export interface SoamesThemeOptions {
    * (ORBI-82): a site that doesn't pass it keeps byte-identical output.
    */
   siteUrl?: string;
+  /** Require Yoast SEO and WPGraphQL Yoast SEO Addon on this site. */
+  yoast?: boolean;
   /**
    * ORBI-84. `'dark'` renders the site dark: sets `data-bs-theme="dark"` on `<html>`, which flips
    * Bootstrap 5.3's components and redefines the Soames page tokens (`--soames-ink`,
@@ -160,6 +162,7 @@ export default function soamesTheme(options: SoamesThemeOptions = {}): AstroInte
     }
   })();
   const imageDomains = options.imageDomains ?? (imageHost ? [imageHost] : []);
+  if (options.yoast && !options.siteUrl) throw new Error("[soames] yoast requires siteUrl");
   const siteUrl = (options.siteUrl ?? '').replace(/\/+$/, '');
   const colorScheme = options.colorScheme === 'dark' ? 'dark' : 'light';
   let optimaExpress: OptimaExpressSettings | null = null;
@@ -206,6 +209,7 @@ export default function soamesTheme(options: SoamesThemeOptions = {}): AstroInte
             define: {
               'import.meta.env.WORDPRESS_GRAPHQL_URL': JSON.stringify(wpUrl),
               'import.meta.env.WORDPRESS_BASE_URL': JSON.stringify(wpBase),
+              'import.meta.env.SOAMES_YOAST': JSON.stringify(options.yoast === true),
               'import.meta.env.SOAMES_SITE_URL': JSON.stringify(siteUrl),
               'import.meta.env.SOAMES_COLOR_SCHEME': JSON.stringify(colorScheme),
             },
