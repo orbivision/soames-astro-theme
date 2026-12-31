@@ -80,7 +80,7 @@ const crumbs = [
   { label: doc.title },
 ];
 ---
-<Base pageTitle={doc.title} description={doc.excerpt} kestrel={usesKestrel(doc.content)}>
+<Base seoTarget={["documents", doc.databaseId]} pageTitle={doc.title} description={doc.excerpt} kestrel={usesKestrel(doc.content)}>
   <HeroHeader title={heroTitle} subhead={heroCaption} backgroundImage={heroBg} overlayOpacity={heroOverlay} />
   <section>
     <div class="media-container-row">

@@ -80,7 +80,7 @@ if (import.meta.env.DEV) {
 // no-fallback rule — a post without a Blog Image shares without a picture.
 const blogImage = post.blogImage;
 ---
-<Base
+<Base seoTarget={["posts", post.databaseId]}
   pageTitle={post.title}
   description={post.excerpt}
   kestrel={usesKestrel(post.content)}

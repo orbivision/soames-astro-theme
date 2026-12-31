@@ -454,3 +454,33 @@ export async function getSoamesSettings(): Promise<SoamesSettings> {
     faviconUrl: (localizeUrl(settings.faviconUrl) as string | null) ?? null,
   };
 }
+
+// Separate from getDocs' optional-CPT catch: losing SEO must stop the build.
+import type { SeoTarget, Yoast } from "./yoast.js";
+const seoBatches = new Map<SeoTarget[0], Promise<Map<number, Yoast>>>();
+
+async function loadSeo(kind: SeoTarget[0]) {
+  const limit = kind === "documents" ? 200 : 100;
+  const data = await wpQuery<{ items: { nodes: { databaseId: number; seo: Yoast }[] } }>(
+    `{ items: ${kind}(first: ${limit}) { nodes { databaseId seo {
+      title metaDesc opengraphTitle opengraphDescription twitterTitle twitterDescription
+      opengraphImage { sourceUrl } twitterImage { sourceUrl }
+      metaRobotsNoindex metaRobotsNofollow robots { noarchive nosnippet noimageindex }
+    } } } }`
+  );
+  return new Map(data.items.nodes.map(n => [n.databaseId, n.seo]));
+}
+
+export async function getYoast(target?: SeoTarget) {
+  if (!import.meta.env.SOAMES_YOAST || !target) return;
+  const [kind, id] = target;
+  try {
+    const batch = seoBatches.get(kind) ?? loadSeo(kind);
+    if (!import.meta.env.DEV) seoBatches.set(kind, batch);
+    const seo = (await batch).get(id);
+    if (!seo) throw new Error("Missing SEO record");
+    return seo;
+  } catch (cause) {
+    throw new Error(`[soames] Yoast lookup failed for ${kind} #${id}. Check Yoast SEO and WPGraphQL Yoast SEO Addon. ${cause}`);
+  }
+}

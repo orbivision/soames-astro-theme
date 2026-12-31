@@ -44,6 +44,7 @@ const rows: WpDoc[][] = flat.reduce((groups: WpDoc[][], doc: WpDoc, i: number) =
 }, []);
 ---
 <Base
+  seoTarget={docsPage ? ["pages", docsPage.databaseId] : undefined}
   pageTitle={docsPage?.title ?? "Documentation"}
   description={docsPage?.excerpt || "Documentation and guides."}
   robots={flat.length === 0 ? "noindex" : undefined}

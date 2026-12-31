@@ -14,6 +14,7 @@ import "@theme/styles/site-overrides.css";
 import Header from "@theme/components/Header";
 import Footer from "@theme/components/Footer";
 import {
+  getYoast,
   getGeneralSettings,
   getSoamesSettings,
   getMenuByLocation,
@@ -21,7 +22,11 @@ import {
 import { htmlToText, truncateAtWord } from "../lib/text";
 import { isKestrel, publicKestrelConfig } from "../lib/optimaExpress";
 
+import { resolveSeo, type SeoTarget } from "../lib/yoast";
+import { localizeUrl } from "../lib/localizeImages";
+
 interface Props {
+  seoTarget?: SeoTarget;
   pageTitle: string;
   /**
    * Raw WordPress excerpt/HTML is fine here — it is stripped to plain text and
@@ -54,7 +59,7 @@ const {
   isHomePage = false,
   kestrel = false,
   canonical,
-  robots,
+  robots: routeRobots,
   image,
   ogType = "website",
 } = Astro.props;
@@ -90,7 +95,15 @@ const canonicalUrl = siteUrl && canonical !== false ? new URL(Astro.url.pathname
 // Netlify serves. An absolute URL here means the localizer passed it through, i.e. it
 // still points at the WordPress host, and sharing that would expose the backend and
 // make every preview depend on WP being up when the scraper calls.
-const shareImage = siteUrl && image?.startsWith("/") && !image.startsWith("//") ? new URL(image, siteUrl).href : null;
+const fallbackImage = siteUrl && image?.startsWith("/") && !image.startsWith("//") ? new URL(image, siteUrl).href : null;
+
+const head = resolveSeo(await getYoast(Astro.props.seoTarget), {
+  title: pageTitle, fullTitle, description: metaDescription, robots: routeRobots, image: fallbackImage,
+}, (url) => {
+  const path = localizeUrl(url);
+  return siteUrl && path?.startsWith("/") && !path.startsWith("//") ? new URL(path, siteUrl).href : null;
+});
+const { robots, image: shareImage } = head;
 
 // Loaded synchronously in <head>: widgets call ihfKestrel.render() inline while the page
 // parses. It's ~770 KB, so only on pages that use it (decision B). Only the public
@@ -114,19 +127,20 @@ const darkScheme = import.meta.env.SOAMES_COLOR_SCHEME === "dark";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {darkScheme && <meta name="color-scheme" content="dark" />}
-    <title>{fullTitle}</title>
-    {metaDescription && <meta name="description" content={metaDescription} />}
+    <title>{head.fullTitle}</title>
+    {metaDescription && <meta name="description" content={head.description} />}
     {robots && <meta name="robots" content={robots} />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {/* SEO/OG/Twitter — replaces the Gatsby Seo (react-helmet) component */}
-    <meta property="og:title" content={pageTitle} />
-    {metaDescription && <meta property="og:description" content={metaDescription} />}
+    <meta property="og:title" content={head.ogTitle} />
+    {metaDescription && <meta property="og:description" content={head.ogDescription} />}
     <meta property="og:type" content={ogType} />
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     {shareImage && <meta property="og:image" content={shareImage} />}
-    <meta name="twitter:card" content={shareImage ? "summary_large_image" : "summary"} />
-    <meta name="twitter:title" content={pageTitle} />
-    {metaDescription && <meta name="twitter:description" content={metaDescription} />}
+    <meta name="twitter:card" content={head.card} />
+    {head.twitterImage && <meta name="twitter:image" content={head.twitterImage} />}
+    <meta name="twitter:title" content={head.twitterTitle} />
+    {metaDescription && <meta name="twitter:description" content={head.twitterDescription} />}
     {soames.faviconUrl && <link rel="icon" href={soames.faviconUrl} type="image/png" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />

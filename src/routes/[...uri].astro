@@ -41,7 +41,7 @@ if (import.meta.env.DEV) {
   if (fresh) page = fresh;
 }
 ---
-<Base pageTitle={page.title} description={page.excerpt} kestrel={usesKestrel(page.content)}>
+<Base seoTarget={["pages", page.databaseId]} pageTitle={page.title} description={page.excerpt} kestrel={usesKestrel(page.content)}>
   <HeroHeader
     title={resolveHeroTitle(page)}
     subhead={resolveHeroCaption(page)}

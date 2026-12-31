@@ -70,6 +70,24 @@ pagination, IDX shells, and any page that is a redirect, `noindex`, or canonical
 A `Sitemap:` line for it is merged into `robots.txt` (the site's own `public/robots.txt` is kept
 and only appended to).
 
+### `yoast`
+
+Enable `yoast: true` alongside `siteUrl` to read resolved SEO fields from Yoast SEO
+and WPGraphQL Yoast SEO Addon. Leave it off on sites without the extension.
+Use Soames plugin 2.0.2 or later to restrict GraphQL focus keyphrases to editors
+of each item. The theme never requests focus keyphrases.
+
+On WordPress pages, posts and documents, the theme uses Yoast titles and descriptions,
+with separate Open Graph and Twitter overrides. Empty fields fall back to the site's
+normal values. Only localized social images are published. The rendered public URL
+remains canonical because the addon also supplies backend URLs as defaults. Explicit
+Yoast canonical overrides and JSON-LD are unsupported. Restrictive robots directives
+are preserved. The sitemap omits noindex pages.
+
+Rebuild after changing SEO settings. An enabled build fails if the SEO query fails or
+a rendered item is missing its SEO record. Check indexing rules before disabling the
+option or removing either dependency.
+
 ### `colorScheme`
 
 `colorScheme: 'dark'` renders the whole site dark. It sets `data-bs-theme="dark"` on `<html>`,
